@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Checklist — criptografia de body + assinatura entre APIs</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.3rem; }
+  h2 { font-size: 1.05rem; margin-top: 1.5rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
+  label { display: block; padding: .35rem 0; cursor: pointer; }
+  input:checked + span { text-decoration: line-through; color: #888; }
+  .ok { color: #1a7f37; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Checklist de validação — JS e Laravel</h1>
+<p>Itens marcados com <span class="ok">✓</span> já foram validados na entrega (rodados de verdade). Marque conforme revisar.</p>
+
+<h2>Caminho feliz</h2>
+<label><input type="checkbox"><span><span class="ok">✓</span> JS: sender → receiver, body criptografado (hex), assinatura válida, resposta criptografada de volta</span></label>
+<label><input type="checkbox"><span><span class="ok">✓</span> Laravel: <code>php artisan receiver:send-order</code> → 200, resposta descriptografada com o pedido de volta</span></label>
+<label><input type="checkbox"><span><span class="ok">✓</span> Roundtrip encrypt/decrypt preserva acentos e tipos (check.js)</span></label>
+
+<h2>Caminhos de falha</h2>
+<label><input type="checkbox"><span><span class="ok">✓</span> Sem headers/payload → 401 "Assinatura, timestamp ou payload ausentes."</span></label>
+<label><input type="checkbox"><span><span class="ok">✓</span> Assinatura errada → 401 "Assinatura inválida."</span></label>
+<label><input type="checkbox"><span><span class="ok">✓</span> Payload adulterado com assinatura válida → 400 "Falha ao descriptografar." (GCM rejeita)</span></label>
+<label><input type="checkbox"><span><span class="ok">✓</span> Timestamp com mais de 5 min → 401 "Timestamp expirado." (anti-replay)</span></label>
+<label><input type="checkbox"><span>Chave ausente no .env → fail-closed (RuntimeException, nunca libera)</span></label>
+
+<h2>Bordas</h2>
+<label><input type="checkbox"><span><span class="ok">✓</span> Mesmo body duas vezes → ciphertext diferente (IV aleatório, check.js)</span></label>
+<label><input type="checkbox"><span>Payload não-hex (ex.: base64) → 400, sem warning de PHP</span></label>
+<label><input type="checkbox"><span>Body descriptografado inválido (ex.: quantity=0) → 422 do FormRequest</span></label>
+<label><input type="checkbox"><span>Comparação de assinatura é timing-safe (hash_equals / timingSafeEqual)</span></label>
+
+<script>
+  document.querySelectorAll('input').forEach((box, index) => {
+    const key = 'xor-check-' + index;
+    box.checked = localStorage.getItem(key) === '1';
+    box.addEventListener('change', () => localStorage.setItem(key, box.checked ? '1' : '0'));
+  });
+</script>
+</body>
+</html>
